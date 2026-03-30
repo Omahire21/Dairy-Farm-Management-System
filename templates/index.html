@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+
+{% block title %}Welcome - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1 style="font-size: 3.5rem; margin-bottom: 1rem;">Optimizing Dairy Farming for a Better Future.</h1>
+    <p style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; max-width: 800px; margin-inline: auto;">
+        Welcome to the Next-Gen Dairy Management System. Manage cows, monitor milk production, track sales, and handle employee management—all in one place with a modern interface and powerful analytics.
+    </p>
+    <div>
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Get Started</a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline" style="margin-left: 1rem;">Register Now</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="card-grid" style="margin-top: -4rem;">
+        <div class="card">
+            <div class="card-title">📦 Smart Inventory</div>
+            <h3>Track Every Single Asset</h3>
+            <p>From individual cow records to whole herd health management, keep everything organized and easily accessible.</p>
+        </div>
+        <div class="card">
+            <div class="card-title">🥛 Production Analytics</div>
+            <h3>Maximize Milk Yield</h3>
+            <p>Detailed daily records of milk production per cow. Gain insights through data-driven reports and identify the best performers.</p>
+        </div>
+        <div class="card">
+            <div class="card-title">💰 Sales & Growth</div>
+            <h3>Financial Transparency</h3>
+            <p>Keep track of every customer sale and overall revenue. Automated reporting helps you understand your farm's profitability.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

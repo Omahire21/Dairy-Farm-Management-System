@@ -1,0 +1,101 @@
+{% extends 'layout.html' %}
+
+{% block title %}Reports - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 2rem;">Farm Performance Reports 📈</h1>
+
+    <div class="card-grid" style="margin-bottom: 3rem;">
+        <div class="card">
+            <h3>Summary Performance</h3>
+            <div style="margin-top: 1.5rem;">
+                <p>Total Cows: <strong>{{ summary['total_cows'] }}</strong></p>
+                <hr style="opacity: 0.1; margin: 1rem 0;">
+                <p>Total Production: <strong>{{ summary['total_milk'] }} L</strong></p>
+                <hr style="opacity: 0.1; margin: 1rem 0;">
+                <p>Total Sales Value: <strong>₹{{ "{:,.2f}".format(summary['total_sales_val']) }}</strong></p>
+                <hr style="opacity: 0.1; margin: 1rem 0;">
+                <p>Avg Production/Entry: <strong>{{ "{:,.2f}".format(summary['avg_milk']) }} L</strong></p>
+            </div>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+            <h3>Production Trend (Last 7 Entries)</h3>
+            <div style="height: 300px;">
+                <canvas id="milkChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-grid">
+        <div class="card" style="grid-column: span 2;">
+            <h3>Revenue Growth</h3>
+            <div style="height: 300px;">
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>Download Statistics</h3>
+            <p style="margin-bottom: 1.5rem; color: #6c757d;">Statistical records are generated based on real-time data inputs from your herd's performance.</p>
+            <button onclick="window.print()" class="btn btn-primary" style="width: 100%; border-radius: 8px;">Print Performance Report</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Prepare Data
+    const milkLabels = [{% for row in milk_stats %} "{{ row['date'] }}", {% endfor %}].slice(-7);
+    const milkValues = [{% for row in milk_stats %} {{ row['total'] }}, {% endfor %}].slice(-7);
+
+    const salesLabels = [{% for row in sales_stats %} "{{ row['date'] }}", {% endfor %}].slice(-7);
+    const salesValues = [{% for row in sales_stats %} {{ row['total'] }}, {% endfor %}].slice(-7);
+
+    // Milk Chart
+    const ctxMilk = document.getElementById('milkChart').getContext('2d');
+    new Chart(ctxMilk, {
+        type: 'line',
+        data: {
+            labels: milkLabels,
+            datasets: [{
+                label: 'Milk Production (Liters)',
+                data: milkValues,
+                borderColor: '#4a6741',
+                backgroundColor: 'rgba(74, 103, 65, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Sales Chart
+    const ctxSales = document.getElementById('salesChart').getContext('2d');
+    new Chart(ctxSales, {
+        type: 'bar',
+        data: {
+            labels: salesLabels,
+            datasets: [{
+                label: 'Revenue (₹)',
+                data: salesValues,
+                backgroundColor: '#d4a373',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}

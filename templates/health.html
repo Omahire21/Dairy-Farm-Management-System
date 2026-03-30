@@ -1,0 +1,64 @@
+{% extends 'layout.html' %}
+
+{% block title %}Health Records - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px;">
+    <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 2rem;">Health Records ⚕️</h1>
+
+    <div class="card" style="margin-bottom: 3rem;">
+        <h3>Add Health Record Entry</h3>
+        <form method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 100%; box-shadow: none; padding: 0;">
+            <div class="form-group">
+                <label for="cow_id">Cow ID</label>
+                <select id="cow_id" name="cow_id" required>
+                    {% for cow in cows %}
+                        <option value="{{ cow['cow_id'] }}">{{ cow['cow_id'] }}</option>
+                    {% endfor %}
+                    {% if not cows %}
+                        <option value="" disabled>No cows registered. Please add a cow first.</option>
+                    {% endif %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="date">Treatment Date</label>
+                <input type="date" id="date" name="date" required value="{{ today }}">
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+                <label for="disease">Disease / Condition</label>
+                <input type="text" id="disease" name="disease" placeholder="e.g. Foot and Mouth Disease" required>
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+                <label for="treatment">Treatment Provided</label>
+                <input type="text" id="treatment" name="treatment" placeholder="e.g. Vaccination / Medicine X" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="grid-column: span 2; border-radius: 8px;">Add Health Record</button>
+        </form>
+    </div>
+
+    <!-- Health History Table -->
+    <div class="card" style="padding: 1.5rem;">
+        <h3>Medical History</h3>
+        <table id="healthTable">
+            <thead>
+                <tr>
+                    <th>Cow ID</th>
+                    <th>Date</th>
+                    <th>Condition</th>
+                    <th>Treatment</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in health %}
+                <tr>
+                    <td><strong>{{ item['cow_id'] }}</strong></td>
+                    <td>{{ item['date'] }}</td>
+                    <td><span style="font-weight: 600; color: #842029;">{{ item['disease'] }}</span></td>
+                    <td>{{ item['treatment'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

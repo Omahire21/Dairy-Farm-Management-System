@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+
+{% block title %}Edit Cow - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card auth-form" style="max-width: 600px;">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Edit Cow Details 📝</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label for="cow_id">Cow ID (Unique)</label>
+                <input type="text" id="cow_id" name="cow_id" value="{{ cow['cow_id'] }}" required>
+            </div>
+            <div class="form-group">
+                <label for="breed">Breed</label>
+                <input type="text" id="breed" name="breed" value="{{ cow['breed'] }}" required>
+            </div>
+            <div class="form-group">
+                <label for="age">Age (Years)</label>
+                <input type="number" id="age" name="age" value="{{ cow['age'] }}" required>
+            </div>
+            <div class="form-group">
+                <label for="health">Health Status</label>
+                <select id="health" name="health" required>
+                    <option value="Healthy" {% if cow['health_status'] == 'Healthy' %}selected{% endif %}>Healthy</option>
+                    <option value="Under Treatment" {% if cow['health_status'] == 'Under Treatment' %}selected{% endif %}>Under Treatment</option>
+                    <option value="Sick" {% if cow['health_status'] == 'Sick' %}selected{% endif %}>Sick</option>
+                    <option value="Pregnant" {% if cow['health_status'] == 'Pregnant' %}selected{% endif %}>Pregnant</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; border-radius: 8px;">Update Cow</button>
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+                <a href="{{ url_for('cows') }}" style="color: var(--primary); font-weight: 600;">Cancel and Go Back</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

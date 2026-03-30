@@ -1,0 +1,119 @@
+{% extends 'layout.html' %}
+
+{% block title %}Dashboard - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="background: linear-gradient(135deg, var(--primary), var(--dark)); color: white; padding: 2.5rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative;">
+        <h1 style="margin: 0; font-size: 2.5rem;">Welcome back, {{ session.username }}! 🐄</h1>
+        <p style="opacity: 0.9; margin-top: 0.5rem; font-size: 1.1rem;">Here's an overview of your farm's performance.</p>
+    </div>
+
+    <!-- Date Filter Form - Moved out of Hero -->
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 2rem; align-items: center; gap: 1rem;">
+        <form action="{{ url_for('dashboard') }}" method="GET" hx-get="{{ url_for('dashboard') }}" hx-target=".container" hx-swap="outerHTML" style="display: flex; gap: 1.5rem; align-items: center; background: white; padding: 0.8rem 1.5rem; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); width: fit-content; border: 1px solid #eee;">
+            <div style="font-size: 0.9rem; font-weight: 700; color: #444;">Performance Period:</div>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <input type="date" name="start_date" value="{{ start_date }}" onchange="this.form.dispatchEvent(new Event('submit', {bubbles:true}))" style="padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid #ddd; font-size: 0.9rem;">
+                <span style="color: #888;">to</span>
+                <input type="date" name="end_date" value="{{ end_date }}" onchange="this.form.dispatchEvent(new Event('submit', {bubbles:true}))" style="padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid #ddd; font-size: 0.9rem;">
+            </div>
+        </form>
+    </div>
+
+    <div class="card-grid">
+        <div class="card">
+            <h5 style="color: #6c757d; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Total Cows 🐄</h5>
+            <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0;">{{ total_cows }}</h1>
+            <p style="color: #6c757d; font-size: 0.9rem;">Active in the herd</p>
+        </div>
+        <div class="card">
+            <h5 style="color: #6c757d; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Milk Production 🥛</h5>
+            <h1 style="font-size: 2.5rem; font-weight: 800; color: #2e7d32; margin: 0.5rem 0;">{{ total_milk }} L</h1>
+            <p style="color: #6c757d; font-size: 0.9rem;">Period production</p>
+        </div>
+        <div class="card">
+            <h5 style="color: #6c757d; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">Total Revenue 💰</h5>
+            <h1 style="font-size: 2.5rem; font-weight: 800; color: #1565c0; margin: 0.5rem 0;">₹{{ "{:,.2f}".format(total_sales) }}</h1>
+            <p style="color: #6c757d; font-size: 0.9rem;">Based on period sales</p>
+        </div>
+    </div>
+
+    <div class="card-grid" style="grid-template-columns: 1fr 1fr; margin-top: 3rem;">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="margin: 0;">Recent Milk Production</h3>
+                <input type="date" id="dashDateFilter" style="padding: 0.3rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem;" value="{{ today }}">
+            </div>
+            {% if recent_milk %}
+            <table id="dashMilkTable">
+                <thead>
+                    <tr>
+                        <th>Cow ID</th>
+                        <th>Milk (L)</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_milk %}
+                    <tr class="dash-milk-row">
+                        <td>{{ item['cow_id'] }}</td>
+                        <td>{{ item['quantity'] }}</td>
+                        <td class="dash-row-date">{{ item['date'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p style="color: #6c757d; font-style: italic; margin-top: 1rem;">No recent records found.</p>
+            {% endif %}
+            <a href="{{ url_for('milk') }}" style="display: block; text-align: center; margin-top: 1.5rem; color: var(--primary); font-weight: 600;">View All Milk Records &rarr;</a>
+        </div>
+
+<script>
+    function filterDashTable() {
+        const filterDate = document.getElementById('dashDateFilter').value;
+        const rows = document.querySelectorAll('.dash-milk-row');
+        rows.forEach(row => {
+            const rowDate = row.querySelector('.dash-row-date').innerText;
+            row.style.display = (!filterDate || rowDate === filterDate) ? "" : "none";
+        });
+    }
+
+    if (document.getElementById('dashDateFilter')) {
+        document.getElementById('dashDateFilter').addEventListener('change', filterDashTable);
+        // Apply on load
+        document.addEventListener('DOMContentLoaded', filterDashTable);
+        document.body.addEventListener('htmx:afterOnLoad', filterDashTable);
+    }
+</script>
+
+        <div class="card">
+            <h3>Recent Sales</h3>
+            {% if recent_sales %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Qty (L)</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_sales %}
+                    <tr>
+                        <td>{{ item['customer'] }}</td>
+                        <td>{{ item['quantity'] }}</td>
+                        <td>₹{{ "{:,.1f}".format(item['quantity'] * item['price']) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p style="color: #6c757d; font-style: italic; margin-top: 1rem;">No recent records found.</p>
+            {% endif %}
+            <a href="{{ url_for('sales') }}" style="display: block; text-align: center; margin-top: 1.5rem; color: var(--primary); font-weight: 600;">View All Sales Records &rarr;</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

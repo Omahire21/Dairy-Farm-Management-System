@@ -1,0 +1,105 @@
+{% extends 'layout.html' %}
+
+{% block title %}Cow Management - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; margin: 0;">Cow Management 🐄</h1>
+        <form id="searchForm" style="display: flex; gap: 0.5rem; background: transparent; padding: 0; box-shadow: none;">
+            <input type="text" id="searchInput" list="cowSuggestions" placeholder="Search by ID or breed..." style="width: 250px; padding: 0.5rem 1rem;">
+            <datalist id="cowSuggestions">
+                {% for cow in cows %}
+                    <option value="{{ cow['cow_id'] }}">
+                    <option value="{{ cow['breed'] }}">
+                {% endfor %}
+            </datalist>
+        </form>
+    </div>
+
+    <!-- Add Cow Form -->
+    <div class="card" style="margin-bottom: 3rem;">
+        <h3>Add New Cow</h3>
+        <form method="POST" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; max-width: 100%; box-shadow: none; padding: 0;">
+            <div class="form-group">
+                <label for="cow_id">Cow ID (Unique)</label>
+                <input type="text" id="cow_id" name="cow_id" placeholder="e.g. CW001" required>
+            </div>
+            <div class="form-group">
+                <label for="breed">Breed</label>
+                <input type="text" id="breed" name="breed" placeholder="e.g. Holstein" required>
+            </div>
+            <div class="form-group">
+                <label for="age">Age (Years)</label>
+                <input type="number" id="age" name="age" placeholder="e.g. 5" required>
+            </div>
+            <div class="form-group">
+                <label for="health">Health Status</label>
+                <select id="health" name="health" required>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Under Treatment">Under Treatment</option>
+                    <option value="Sick">Sick</option>
+                    <option value="Pregnant">Pregnant</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="grid-column: span 2; border-radius: 8px;">Add Cow</button>
+        </form>
+    </div>
+
+    <!-- Cow List Table -->
+    <div class="card" style="padding: 1.5rem;">
+        <h3>Herd Overview</h3>
+        <table id="cowsTable">
+            <thead>
+                <tr>
+                    <th>Cow ID</th>
+                    <th>Breed</th>
+                    <th>Age</th>
+                    <th>Health Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cow in cows %}
+                <tr>
+                    <td><strong>{{ cow['cow_id'] }}</strong></td>
+                    <td>{{ cow['breed'] }}</td>
+                    <td>{{ cow['age'] }}</td>
+                    <td>
+                        {% if cow['health_status'] == 'Healthy' %}
+                            <span style="background: #d1e7dd; color: #0f5132; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">{{ cow['health_status'] }}</span>
+                        {% elif cow['health_status'] == 'Sick' %}
+                            <span style="background: #f8d7da; color: #842029; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">{{ cow['health_status'] }}</span>
+                        {% else %}
+                            <span style="background: #fff3cd; color: #664d03; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">{{ cow['health_status'] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('edit_cow', id=cow['id']) }}" style="color: var(--primary); font-weight: 600; margin-right: 1rem;">Edit</a>
+                        <a href="{{ url_for('delete_cow', id=cow['id']) }}" style="color: var(--danger); font-weight: 600;" onclick="return confirm('Delete this record?')">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Simple table search filter
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelector("#cowsTable tbody").rows;
+        
+        for (let i = 0; i < rows.length; i++) {
+            let id = rows[i].cells[0].textContent.toUpperCase();
+            let breed = rows[i].cells[1].textContent.toUpperCase();
+            if (id.indexOf(filter) > -1 || breed.indexOf(filter) > -1) {
+                rows[i].style.display = "";
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+    });
+</script>
+{% endblock %}

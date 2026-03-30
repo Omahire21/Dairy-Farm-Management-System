@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+
+{% block title %}Register - Dairy Farm Management{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="card auth-form">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Create Account 👋</h2>
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Choose a password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; border-radius: 8px;">Register</button>
+            <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+                Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 600;">Login here</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}
